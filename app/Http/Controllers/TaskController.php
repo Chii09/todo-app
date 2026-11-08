@@ -24,22 +24,19 @@ class TaskController extends Controller
     }
 
     public function store(Request $request) {
-        $request->validate([
+        $validated = $request->validate([
             'title' => 'required|max:255',
         ]);
-        $task = new Task;
-        $task->title = $request->input('title');
-        $task->save();
+        Task::create($validated);
         return redirect('/tasks');
     }
 
     public function update(Request $request, $id) {
         $task = Task::findOrFail($id);
-        $request->validate([
+        $validated = $request->validate([
             'title' => 'required|max:255',
         ]);
-        $task->title = $request->input('title');
-        $task->save();
+        $task->update($validated);
         return redirect('/tasks');
     }
 
