@@ -6,8 +6,9 @@
 
 ## 📍 現在地
 - **進捗:** MVP 100% ✅ ／ 面接対策 Week 1 完了 ✅
-- **今いるステップ:** 次の段階「育てる」の準備（Feature Test を始めた）
-- **次の一歩:** `php artisan make:test TaskTest --phpunit` でテストファイルを作り、「タイトルが空だと保存されない」テストを書く
+- **今いるステップ:** 次の段階「育てる」の準備（Feature Test を 1 つ書いた）
+- **次の一歩:** README を整える（Claude の質問に答える）。テストの続き（追加できる、一覧が見える）はその後
+- **決めること:** テスト用 DB がプロジェクト直下に `testing` というファイルで作られた → `.gitignore` に足すか、`phpunit.xml` を `:memory:`（メモリの中だけの DB）にするか
 - **やりかけ:** updated_at の実験（何も変えずに `save()` すると updated_at はどうなるか）※任意
 
 ## 🗺️ ロードマップ
@@ -146,6 +147,10 @@
 - `use` の住所は 1 か所違っても見つからない（`Eloquent\Fillable` ではなく `Eloquent\Attributes\Fillable`）。コピー元と 1 文字ずつ見比べる
 - `User.php` をまねるとき、カラム名（`name` など）までコピーしない。`tasks` テーブルのカラムに直す
 - `->` の前後にスペースを入れない（`$task->update`）
+- テストで送る値は「ユーザーが入力する文字」。`'required|max:255'` は `validate` のルールなので、テストの値に書かない
+- `assertSessionHasErrors('title')` は入力欄の名前、`assertDatabaseCount('tasks', 0)` はテーブル名。テーブル名はマイグレーションの `Schema::create('tasks', ...)` で確認できる（モデルは単数形 `Task`、テーブルは複数形 `tasks`）
+- 配列 `[ ]` は `' '` で囲まない。囲むとただの文字になる
+- `/** */` のコメントはすぐ下のものの説明。`use RefreshDatabase;` はコメントの上に置く
 - 処理の順番は ルート → コントローラー → モデル → ビュー。`Task::all()` はコントローラーの **中** に書いてあるので、コントローラーが先
 - 空のタイトルを止めるのは `validate`（入力チェック）。`#[Fillable]`（許可リスト）は、まとめて保存してよいカラムを決めるもので、役割が違う
 - 面接では、やっていないことを言わない（このアプリにブラウザ側の入力チェックはない）。深掘りされると困る
@@ -171,6 +176,21 @@
 ---
 
 # 📓 作業日誌
+
+## 2026-12-17
+### やったこと
+- 復習クイズ: 空のタイトルを止めるのは `validate`、`#[Fillable]` は一括代入してよい属性を決める → 正解
+- `php artisan make:test TaskTest --phpunit` でテストファイルを作り、最初の Feature Test を書いた
+  - `test_title_is_required`: 空のタイトルを `/tasks` に POST → `assertSessionHasErrors('title')` → `assertDatabaseCount('tasks', 0)`
+  - `use RefreshDatabase;` でテストのたびにテスト用 DB を空にする（いつもの `database.sqlite` のタスクは消えないことを確認）
+  - テストでは CSRF のチェックが飛ばされる（`PreventRequestForgery` の `runningUnitTests()`）
+  - 迷ったこと: `post` の 2 つ目に `''` や `'required|max:255'` を書いた、`assertSessionHasErrors` にテーブル名を書いた、テーブル名を忘れた → マイグレーションで確認して解決
+- **PASS** 🎉 → わざと `required` を外すと FAILED（18 行目の `assertSessionHasErrors`）になることを確認し、元に戻した。テストは「知らないうちに壊したこと」に気づくためのもの
+
+### 次にやること
+- README を整える
+- テスト用 DB のファイル（`testing`）をどう扱うか決める
+- テストの続き（タスクを追加できる、一覧が表示される）
 
 ## 2026-12-14
 ### やったこと
