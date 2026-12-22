@@ -26,6 +26,7 @@ class TaskController extends Controller
     public function store(Request $request) {
         $validated = $request->validate([
             'title' => 'required|max:255',
+            'due_date' => 'nullable|date',
         ]);
         Task::create($validated);
         return redirect('/tasks');
