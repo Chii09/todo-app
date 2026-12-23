@@ -36,6 +36,7 @@ class TaskController extends Controller
         $task = Task::findOrFail($id);
         $validated = $request->validate([
             'title' => 'required|max:255',
+            'due_date' => 'nullable|date',
         ]);
         $task->update($validated);
         return redirect('/tasks');
