@@ -10,7 +10,11 @@
                 @endif
                 <span @class(['line-through text-gray-400' => $task->is_completed])>{{ $task->title }}</span>
                 @if ($task->due_date)
-                    <span class="text-sm text-gray-500">期限: {{ $task->due_date }}</span>
+                    <span @class([
+                        'text-sm',
+                        'text-red-500' => $task->isOverdue(),
+                        'text-gray-500' => !$task->isOverdue(),
+                    ])>期限: {{ $task->due_date }}</span>
                 @endif
                 <a class="text-blue-500 underline hover:text-blue-800" href="/tasks/{{ $task->id }}/edit">編集</a>
                 <form method="POST" action="/tasks/{{ $task->id }}/toggle">
